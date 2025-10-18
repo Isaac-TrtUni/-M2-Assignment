@@ -21,7 +21,7 @@ public class CachingBreedFetcher implements BreedFetcher {
     }
 
     @Override
-    public List<String> getSubBreeds(String breed) {
+    public List<String> getSubBreeds(String breed) throws BreedNotFoundException{
         // return statement included so that the starter code can compile and run.
         if (mapping.containsKey(breed)) {
             return mapping.get(breed);
@@ -31,8 +31,7 @@ public class CachingBreedFetcher implements BreedFetcher {
             List<String> result = breedFetcher.getSubBreeds(breed);
             mapping.put(breed, result);
             return result;
-        }
-        catch (BreedNotFoundException e) {
+        } catch (BreedNotFoundException e) {
             throw e;
         }
     }
