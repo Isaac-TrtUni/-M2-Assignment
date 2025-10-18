@@ -25,19 +25,19 @@ public class DogApiBreedFetcher implements BreedFetcher {
      */
     private static final String API_URL = "https://dog.ceo/api/breed/";
     @Override
-    public List<String> getSubBreeds(String breed) {
+    public List<String> getSubBreeds(String breed) throws BreedNotFoundException{
         String url = API_URL + breed.toLowerCase() + "/list";
         final Request request = new Request.Builder()
                 .url(url)
                 .build();
         try (Response response = client.newCall(request).execute()){
             if (!response.isSuccessful() || response.body() == null){
-                throw new BreedNotFoundException("HTTP error fetching sub-breeds for " +breed+ "");
+                throw new BreedNotFoundException("HTTP error fetching sub-breeds for " +breed);
             }
             String body = response.body().string();
             JSONObject json = new JSONObject(body);
 
-            if (!"success".equalsIgnoreCase(json.optString("status"))){
+            if (!json.getString("status").equals("success")){
                 throw new BreedNotFoundException("Your breed, " +breed+ ", not found: " + json.optString("message", "API error"));
             }
 
@@ -50,8 +50,7 @@ public class DogApiBreedFetcher implements BreedFetcher {
             }
 
             return subBreedList;
-        }
-        catch (IOException e){
+        } catch (IOException e){
             throw new BreedNotFoundException("Could not fetch sub-breeds for " +breed);
         }
         // return statement included so that the starter code can compile and run.
